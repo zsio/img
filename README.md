@@ -2,6 +2,8 @@
 
 使用 Google Cloud Nano Banana 3 或 OpenAI 图片模型生成和编辑 PNG，也可以接入兼容的团队图片网关。个人直连无需部署服务端。
 
+生成和改图时可省略 `-m`。团队模式会从获准的渠道中优先选择 GPT Image Flare，其次是其他 GPT 图片模型。只有 Google 可用时使用 Google。指定 `-m` 或直连模式时尊重原选择，失败后不自动切换。离线预演不联网查询授权。
+
 ## 用 npx skills 安装
 
 准备 Node.js（含 npx）和 [uv](https://docs.astral.sh/uv/)。在终端执行以下命令，按提示选择 Agent。

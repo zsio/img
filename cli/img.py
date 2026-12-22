@@ -28,6 +28,21 @@ def require(ok, message):
         raise InputError(message)
 
 
+def preferred_model(models):
+    """Choose only from authorized, enabled aliases."""
+
+    def rank(model):
+        upstream = model.get("upstream", "")
+        if upstream in OPENAI:
+            return OPENAI.index(upstream)
+        if model.get("owned_by") == "openai":
+            return len(OPENAI)
+        return len(OPENAI) + 1
+
+    require(models, "没有可用的授权模型，请联系管理员")
+    return min(models, key=rank)["id"]
+
+
 def run(a):
     mode = a.mode
     team = mode == "team"
@@ -147,6 +162,13 @@ def run(a):
             r = client.get("/v1/" + a.cmd)
             require(r.is_success, f"HTTP {r.status_code}")
             return r.json()
+        if a.model is None:
+            if not team:
+                a.model = GOOGLE if google else OPENAI[0]
+            elif not a.dry_run:
+                r = client.get("/v1/models")
+                require(r.is_success, f"HTTP {r.status_code}，无法查询可用模型")
+                a.model = preferred_model(r.json()["data"])
         require(team or a.model in ([GOOGLE] if google else OPENAI), "模型和模式不匹配")
         sources = ([a.source] if a.cmd == "edit" else []) + a.ref
         require(
@@ -193,7 +215,7 @@ def run(a):
         if a.dry_run:
             return dict(
                 mode=mode,
-                model=a.model,
+                model=a.model or "auto (GPT Image 优先，执行时按授权选择)",
                 inputs=len(files),
                 size=a.size,
                 outputs=list(map(str, paths)),
@@ -286,6 +308,7 @@ def run(a):
             with p.open("xb") as f:
                 f.write(raw)
         return dict(
+            model=a.model,
             files=results,
             partial=len(results) != a.n,
             request_id=r.headers.get("x-request-id"),
@@ -313,7 +336,7 @@ def main():
         if name == "edit":
             p.add_argument("source")
         p.add_argument("-p", "--prompt", required=True)
-        p.add_argument("-m", "--model", required=True)
+        p.add_argument("-m", "--model", help="模型别名或直连 ID，省略时优先 GPT Image")
         p.add_argument("-o", "--output", required=True)
         p.add_argument("--ref", action="append", default=[])
         p.add_argument("--mask")
