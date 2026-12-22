@@ -641,6 +641,7 @@ def run(a):
             files=results,
             partial=len(results) != a.n,
             request_id=r.headers.get("x-request-id"),
+            billing=out.get("usage", {}).get("billing") if team else None,
             tokens=out.get("usage", {}).get(
                 "total_tokens", out.get("usageMetadata", {}).get("totalTokenCount")
             ),

@@ -49,6 +49,8 @@ img generate -p "海边灯塔" -o lighthouse.png --dry-run
 img edit lighthouse.png -p "把天空换成晚霞" -o dusk.png --dry-run
 ```
 
+团队请求成功后查看输出中的 `billing` 或运行 `img usage --json`。费用单位为微美元（100 万微美元等于 1 美元）。`usage` 按返回的分项 Token 和标准价计算，`estimate` 为估算，`legacy` 为历史估算，`reserved` 为预占。实际扣费以上游账单为准。
+
 如果提交超时，先运行 `img usage`，请管理员核账，避免重复扣费。
 
 ## 个人直连
