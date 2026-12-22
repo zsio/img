@@ -1,4 +1,4 @@
 interface:
   display_name: "img"
-  short_description: "Generate and edit PNGs using a selected img model"
+  short_description: "Create and edit images, animated GIFs and SVGs"
   default_prompt: "Use $img to check the selected model and prepare an image request."

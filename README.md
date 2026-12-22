@@ -2,7 +2,7 @@
 
 Skill 默认用 GPT Image 生图、参考图创作和整图改风格。用户点名 Banana 时使用 Banana。只改图中一处（例如只换招牌文字）也优先用 Banana，用户明确指定的模型始终优先。Skill 会显式传入选好的模型。直接使用 CLI 时，省略 `-m` 不会根据提示词判断局部修改。
 
-使用 OpenAI GPT Image 或 Google Cloud Nano Banana 3生成和编辑 PNG，也可以接入兼容的团队图片网关。个人直连无需部署服务端。
+使用 OpenAI GPT Image 或 Google Cloud Nano Banana 3 生成和编辑图片，也可以接入兼容的团队图片网关。个人直连无需部署服务端。
 
 生成和改图时可省略 `-m`。团队模式会从获准的渠道中优先选择 GPT Image Flare，其次是其他 GPT 图片模型。只有 Google 可用时使用 Google。指定 `-m` 或直连模式时尊重原选择，失败后不自动切换。离线预演不联网查询授权。
 
@@ -60,14 +60,40 @@ img generate --mode openai -p "晚霞" -o sunset.png --dry-run
 img generate --mode google -m gemini-nano-banana-3 -p "日出" -o dawn.png --dry-run
 ```
 
+## 原生图片能力
+
+输出文件扩展名决定请求格式。以下命令只做本地预演。个人直连省略模型时默认 GPT Image 2.6 Flare。团队模式去掉 `--mode`，用 `-m` 指定 `img models` 返回的授权别名。各账号的 GIF、SVG 和模型权限可能不同。
+
+| 模型 | 输出与操作 |
+|---|---|
+| GPT Image 2.6 Flare 和 Sunburst | PNG、JPEG、WebP、动态 GIF、SVG、复杂度、标注与透明蒙版 |
+| GPT Image 2.5 Flare 和 Sunburst | PNG、JPEG、WebP、标注与透明蒙版 |
+| Nano Banana 3 | PNG、JPEG、分层 SVG、黑白蒙版、放大、分层、14 种比例、1K 至 8K 分辨率 |
+
+```sh
+img generate --mode openai -p "橙色纸船随波起伏，首尾衔接" --size 1024x1024 --frame-count 6 --frame-duration-ms 160 -o boat.gif --dry-run
+img generate --mode openai -p "极简灯塔标志" --complexity high -o logo.svg --dry-run
+img generate --mode openai -p "透明底松树" --background transparent --quality xhigh --output-compression 90 -o tree.webp --dry-run
+img edit base.png --mode openai --markup notes.png -p "按标注移动招牌" -o marked.png --dry-run
+img edit base.png --mode google --binary-mask region.png -p "只把招牌改成红色" -o sign.png --dry-run
+img edit base.png --mode google --task upscale --resolution 2K -o large.png --dry-run
+img edit base.png --mode google --task layers -n 3 --thinking high -p "背景、树和小船各一层" -o layer.png --dry-run
+img generate --mode google --aspect-ratio 16:9 --resolution 2K -p "旅行海报" -o poster.svg --dry-run
+```
+
+- GIF 支持 2–16 帧，每帧 20–2000 毫秒，默认 9 帧、200 毫秒。用 `img edit` 加静态底图可以生成动图。帧数与尺寸受模型总像素限制。
+- 提供蒙版或标注时请用同尺寸 PNG。GPT 的 `--mask` 透明处修改，`--markup` 是透明标注层。Banana 的 `--binary-mask` 白色修改、黑色保留，底图必须不透明，最高 2K。分层结果按编号保存，实际张数和对齐效果需验图。SVG 可能含嵌入位图，请作为不受信任的文件处理。
+- `--size` 接受 `auto` 或像素尺寸，团队需先授权此尺寸。GPT 支持 `-n 1` 到 `-n 10`，质量可选 low、medium、high、xhigh、max、auto。重复 `--ref` 添加图片，含底图最多 GPT 16 张、Banana 14 张。PNG、JPEG、WebP 均可用作普通输入。团队请求体最多 3 MiB，上游 JSON 最多 7 MiB（含 Base64），多图、高清图和动画易超限。超限可能已经产生费用。
+- 个人高级用法可通过 `img native generate --mode openai --body request.json -o response.json --dry-run` 传入官方请求体。GPT 支持 generate 和 edit，需在 JSON 中写明模型。Google 使用 generateContent 或 streamGenerateContent。流式输出使用 .sse，普通输出使用 .json，保留完整响应，含多轮编辑 ID、图片数据或思考签名等上游返回字段。文件中不要写密钥。预演不验证供应商全部字段。网络中断后响应文件可能不完整。团队网关不接收原生 JSON 透传。
+
+详见 [OpenAI 图片指南](https://developers.openai.com/api/docs/guides/image-generation) 与 [Google Nano Banana 3 指南](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3)。
+
 ## 卸载
 
 使用 `npx skills remove img -a codex -g` 卸载全局 Skill。若另装了独立 CLI，核对路径后移除 ~/.local/share/img-cli/0.1.0 及 macOS/Linux 下的 ~/.local/bin/img 符号链接。单独管理 ~/.config/img 内的凭证。
 
 ## 限制和验证
 
-- 输入为 PNG，底图和参考图合计最多三张，可重复使用 `--ref`。输出必须是新路径。
-- Google 按 1K 和长宽比请求，单次一张。当前 Google 适配器不接受 mask 或 quality。OpenAI 支持同尺寸 alpha 蒙版和最多两张输出。
 - 真实请求会向所选服务上传提示词和输入图片，可能计费。登录信息以明文保存在当前用户的配置目录，请勿分享。
 - 0.1.0 已在 macOS 使用模拟上游验证。团队模式省略模型时已实测通过 GPT Image Flare 生成 PNG。Google 团队生图本次返回 502，计费待核对。真实直连、改图及 Windows 安装尚未实测。
 - 开发时修改 `cli/img.py` 后运行 `python3 scripts/sync_skill.py` 同步 Skill，运行 `python3 scripts/sync_skill.py --check` 核对两份代码。
