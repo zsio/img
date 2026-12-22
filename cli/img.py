@@ -283,9 +283,12 @@ def run(a):
         out = r.json()
         data = (
             [
-                p["inlineData"]["data"]
-                for p in out["candidates"][0]["content"]["parts"]
-                if "inlineData" in p
+                blob["data"]
+                for candidate in (out.get("candidates") or [])[:1]
+                for p in candidate.get("content", {}).get("parts", [])
+                if not p.get("thought")
+                and (blob := p.get("inlineData") or p.get("inline_data"))
+                and blob.get("data")
             ]
             if google
             else [d["b64_json"] for d in out["data"]]

@@ -1,5 +1,7 @@
 # img · 多模型图片 CLI 与 Agent Skill
 
+Skill 默认用 GPT Image 生图、参考图创作和整图改风格。用户点名 Banana 时使用 Banana。只改图中一处（例如只换招牌文字）也优先用 Banana，用户明确指定的模型始终优先。Skill 会显式传入选好的模型。直接使用 CLI 时，省略 `-m` 不会根据提示词判断局部修改。
+
 使用 OpenAI GPT Image 或 Google Cloud Nano Banana 3生成和编辑 PNG，也可以接入兼容的团队图片网关。个人直连无需部署服务端。
 
 生成和改图时可省略 `-m`。团队模式会从获准的渠道中优先选择 GPT Image Flare，其次是其他 GPT 图片模型。只有 Google 可用时使用 Google。指定 `-m` 或直连模式时尊重原选择，失败后不自动切换。离线预演不联网查询授权。
