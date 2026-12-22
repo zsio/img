@@ -67,5 +67,5 @@ img generate --mode google -m gemini-nano-banana-3 -p "日出" -o dawn.png --dry
 - 输入为 PNG，底图和参考图合计最多三张，可重复使用 `--ref`。输出必须是新路径。
 - Google 按 1K 和长宽比请求，单次一张。当前 Google 适配器不接受 mask 或 quality。OpenAI 支持同尺寸 alpha 蒙版和最多两张输出。
 - 真实请求会向所选服务上传提示词和输入图片，可能计费。登录信息以明文保存在当前用户的配置目录，请勿分享。
-- 0.1.0 已在 macOS 使用模拟上游验证，尚未验证真实付费调用。Windows 安装流程尚未实测。
+- 0.1.0 已在 macOS 使用模拟上游验证。团队模式省略模型时已实测通过 GPT Image Flare 生成 PNG。Google 团队生图本次返回 502，计费待核对。真实直连、改图及 Windows 安装尚未实测。
 - 开发时修改 `cli/img.py` 后运行 `python3 scripts/sync_skill.py` 同步 Skill，运行 `python3 scripts/sync_skill.py --check` 核对两份代码。
