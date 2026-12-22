@@ -1,6 +1,6 @@
 # img · 多模型图片 CLI 与 Agent Skill
 
-使用 Google Cloud Nano Banana 3 或 OpenAI 图片模型生成和编辑 PNG，也可以接入兼容的团队图片网关。个人直连无需部署服务端。
+使用 OpenAI GPT Image 或 Google Cloud Nano Banana 3生成和编辑 PNG，也可以接入兼容的团队图片网关。个人直连无需部署服务端。
 
 生成和改图时可省略 `-m`。团队模式会从获准的渠道中优先选择 GPT Image Flare，其次是其他 GPT 图片模型。只有 Google 可用时使用 Google。指定 `-m` 或直连模式时尊重原选择，失败后不自动切换。离线预演不联网查询授权。
 
@@ -40,22 +40,22 @@ img models
 img quota
 ```
 
-将 ALIAS 换为列表中的模型别名。先预演，确认后再去掉 --dry-run，实际调用可能计费。
+默认优先使用 GPT Image。要固定模型，可加 `-m 模型别名`。先预演，确认后去掉 `--dry-run` 生成第一张图，再用它预演改图。实际调用可能计费。
 
 ```sh
-img generate -m ALIAS -p "海边灯塔" -o lighthouse.png --dry-run
-img edit lighthouse.png -m ALIAS -p "把天空换成晚霞" -o dusk.png --dry-run
+img generate -p "海边灯塔" -o lighthouse.png --dry-run
+img edit lighthouse.png -p "把天空换成晚霞" -o dusk.png --dry-run
 ```
 
 如果提交超时，先运行 `img usage`，请管理员核账，避免重复扣费。
 
 ## 个人直连
 
-使用 `img login --mode google --project PROJECT_ID` 或 `img login --mode openai`，后续每个命令都要附上对应的 --mode。直连模型列表仅为本地目录，账号可用性需另行验证。可在无密钥情况下预演。
+使用 `img login --mode openai` 或 `img login --mode google --project PROJECT_ID`，后续每个命令都要附上对应的 --mode。直连模型列表仅为本地目录，账号可用性需另行验证。可在无密钥情况下预演。
 
 ```sh
+img generate --mode openai -p "晚霞" -o sunset.png --dry-run
 img generate --mode google -m gemini-nano-banana-3 -p "日出" -o dawn.png --dry-run
-img generate --mode openai -m gpt-image-2.5-flare -p "晚霞" -o sunset.png --dry-run
 ```
 
 ## 卸载
