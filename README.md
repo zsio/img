@@ -85,7 +85,7 @@ img generate --mode google --aspect-ratio 16:9 --resolution 2K -p "旅行海报"
 
 - GIF 支持 2–16 帧，每帧 20–2000 毫秒，默认 9 帧、200 毫秒。用 `img edit` 加静态底图可以生成动图。帧数与尺寸受模型总像素限制。
 - 提供蒙版或标注时请用同尺寸 PNG。GPT 的 `--mask` 透明处修改，`--markup` 是透明标注层。Banana 的 `--binary-mask` 白色修改、黑色保留，底图必须不透明，最高 2K。分层结果按编号保存，实际张数和对齐效果需验图。SVG 可能含嵌入位图，请作为不受信任的文件处理。
-- `--size` 接受 `auto` 或像素尺寸，团队需先授权此尺寸。GPT 支持 `-n 1` 到 `-n 10`，质量可选 low、medium、high、xhigh、max、auto。重复 `--ref` 添加图片，含底图最多 GPT 16 张、Banana 14 张。PNG、JPEG、WebP 均可用作普通输入。团队请求体最多 3 MiB，上游 JSON 最多 7 MiB（含 Base64），多图、高清图和动画易超限。超限可能已经产生费用。
+- `--size` 接受 `auto` 或像素尺寸，团队需先授权此尺寸。GPT 支持 `-n 1` 到 `-n 10`，质量可选 low、medium、high、xhigh、max、auto。重复 `--ref` 添加图片，含底图最多 GPT 16 张、Banana 14 张。PNG、JPEG、WebP 均可用作普通输入。团队请求体最多 3 MiB，上游 JSON 最多 48 MiB（含 Base64，旧版网关为 7 MiB），多图、高清图和动画易超限。超限可能已经产生费用。
 - 个人高级用法可通过 `img native generate --mode openai --body request.json -o response.json --dry-run` 传入官方请求体。GPT 支持 generate 和 edit，需在 JSON 中写明模型。Google 使用 generateContent 或 streamGenerateContent。流式输出使用 .sse，普通输出使用 .json，保留完整响应，含多轮编辑 ID、图片数据或思考签名等上游返回字段。文件中不要写密钥。预演不验证供应商全部字段。网络中断后响应文件可能不完整。团队网关不接收原生 JSON 透传。
 
 详见 [OpenAI 图片指南](https://developers.openai.com/api/docs/guides/image-generation) 与 [Google Nano Banana 3 指南](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3)。
@@ -97,5 +97,5 @@ img generate --mode google --aspect-ratio 16:9 --resolution 2K -p "旅行海报"
 ## 限制和验证
 
 - 真实请求会向所选服务上传提示词和输入图片，可能计费。登录信息以明文保存在当前用户的配置目录，请勿分享。
-- 0.1.0 已在 macOS 使用模拟上游验证。团队模式省略模型时已实测通过 GPT Image Flare 生成 PNG。Google 团队生图本次返回 502，计费待核对。真实直连、改图及 Windows 安装尚未实测。
+- 0.1.0 已在 macOS 使用模拟上游验证。团队模式下，GPT Image 2.5 Flare、GPT Image 2.6 Flare 和 Google Nano Banana 3 均已通过真实生图验证，各生成一张 1024×1024 PNG。超过旧版 7 MiB 响应上限的场景使用模拟上游验证。真实直连、改图及 Windows 安装尚未实测。
 - 开发时修改 `cli/img.py` 后运行 `python3 scripts/sync_skill.py` 同步 Skill，运行 `python3 scripts/sync_skill.py --check` 核对两份代码。
